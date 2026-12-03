@@ -295,7 +295,7 @@ for (const it of ITEMS) (SAME[sentOf(it) + "|" + it.k] = SAME[sentOf(it) + "|" +
 const sameOf = it => SAME[sentOf(it) + "|" + it.k] || [it];
 // えらんだ番号の問題（文まで同じ問題は 1つに。並びは 番号の順→ページの順）
 const itemsOf = nos => { const set = new Set(nos), seen = new Set(); return ITEMS.filter(it => { if (!set.has(it.no)) return false; const k = sentOf(it) + "|" + it.k; if (seen.has(k)) return false; seen.add(k); return true; }); };
-// 番号の並び → 「31〜40」「5・7・12〜14」（30番は ドリルに ないので 29〜31 は つながっているとみなす）
+// 番号の並び → 「31〜40」「5・7・12〜14」（30番は 横書きの ページで 入れていないので 29〜31 は つながっているとみなす）
 function rangeLabel(nos) {
   const idx = [...new Set(nos)].map(n => NOS.indexOf(n)).filter(i => i >= 0).sort((a, b) => a - b), out = [];
   for (let i = 0; i < idx.length; i++) { let j = i; while (j + 1 < idx.length && idx[j + 1] === idx[j] + 1) j++; out.push(j - i >= 2 ? NOS[idx[i]] + "〜" + NOS[idx[j]] : j > i ? NOS[idx[i]] + "・" + NOS[idx[j]] : String(NOS[idx[i]])); i = j; }
@@ -396,7 +396,7 @@ function home() {
       return `<button class="nc${sel.includes(n) ? " on" : ""}" data-no="${n}" aria-pressed="${sel.includes(n)}"><b>${n}</b>${star ? `<em>⭐</em>` : ""}<span class="pr"><i style="width:${p.n ? p.r / p.n * 100 : 0}%"></i></span><span class="pr w"><i style="width:${p.nw ? p.w / p.nw * 100 : 0}%"></i></span></button>`;
     }).join("")}</div></div>`;
   }
-  h += `<div class="sub" style="margin-top:8px">ばんごうの 下の 線：<span class="lg r"></span>読みで ○に なった 問題　<span class="lg w"></span>書きで ○に なった 問題（⭐ ＝ その番号は ぜんぶ ○）。※30番は ドリルに ないよ</div></div>`;
+  h += `<div class="sub" style="margin-top:8px">ばんごうの 下の 線：<span class="lg r"></span>読みで ○に なった 問題　<span class="lg w"></span>書きで ○に なった 問題（⭐ ＝ その番号は ぜんぶ ○）。※30番は 横書きの ページなので 入っていないよ</div></div>`;
   const nbR = nbList("r").length, nbW = nbList("w").length, tests = d.tests || [];
   h += `<div class="card unit" id="nbcard"><div><div class="tt">📒 まちがいノート</div><div class="no">これまでに まちがえた問題を ふりかえる（○に なっても 消えない。テストだけの 問題も 入るよ）。読み ${nbR}問・書き ${nbW}問${tests.length ? `・テスト ${tests.length}回分` : ""}</div></div>
       <div class="btns"><button class="btn y" id="goNb">ひらく</button></div></div>
@@ -432,7 +432,7 @@ function bindHome() {
 const GRADE_MOCK = `<div class="grade mock"><span class="g-o"><b>○</b>あってた</span><span class="g-s"><b>△</b>形が<br>あやしい</span><span class="g-x"><b>×</b>書けな<br>かった</span></div>`;
 const TOUR = [
   { t: "おうちの方へ", b: `このアプリでは、漢字ドリル（光村図書 4年下準拠）<b>5〜52番</b>の読み・書きを番号ごとに練習でき、番号を決めて<b>テスト</b>も作れます。<br>ID やログインはありません。記録は<b>この端末の中だけ</b>に保存され、どこにも送られません。<br>2〜3分で使い方をご案内します。` },
-  { sel: "#picker .ngrid", t: "① ドリルの番号を選ぶ", b: `ドリルのページの<b>右上にある赤い四角の数字</b>が番号です。押すとオレンジ色になって選ばれ、もう一度押すとはずれます。いくつでも選べます。<br>単元の「まとめて」で、その単元の番号をまとめて選べます。<br>※ 30番はドリルにないためありません。` },
+  { sel: "#picker .ngrid", t: "① ドリルの番号を選ぶ", b: `ドリルのページの<b>右上にある赤い四角の数字</b>が番号です。押すとオレンジ色になって選ばれ、もう一度押すとはずれます。いくつでも選べます。<br>単元の「まとめて」で、その単元の番号をまとめて選べます。<br>※ 30番は横書きのページのため入っていません。` },
   { sel: "#rng", t: "② はんいでまとめて選ぶ", b: `「31」〜「40」にして「えらぶ」を押すと、31〜40番がまとめて選ばれます。学校のテスト範囲が分かったら、ここで選ぶのが早いです。` },
   { sel: "#ord", t: "③ 出し方（順番どおり／ランダム）", b: `<b>順番どおり</b>＝ドリルの番号・ページの順に出ます。はじめて練習するときに。<br><b>ランダム</b>＝順番がまざります。答えの順番を覚えてしまったころの確認に。` },
   { sel: ".sr2 [data-go]", all: true, t: "④ 読み→書きの順に練習", b: `<b>読み</b>：ひらがなで入力すると自動で○×がつきます。<br><b>書き</b>：ノートに書いてから答えを見て、お子さんが自分で○△×をつけます。<br>正解した問題はくり返し出ません。まちがえた問題（書きは△・×）だけ、さいごにもう一回出ます。` },
